@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>One Flower — 120 Languages</title>
+  <title>flower · three.js</title>
   <style>
     * {
       box-sizing: border-box;
@@ -13,118 +13,133 @@
 
     body {
       min-height: 100vh;
-      display: grid;
-      place-items: center;
-      background: radial-gradient(circle at top, #fff1f5, #ffe4e6 55%, #fecdd3);
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      color: #3f1d2b;
-      padding: 24px;
-    }
-
-    .card {
-      width: 100%;
-      max-width: 500px;
-      background: rgba(255, 255, 255, 0.88);
-      backdrop-filter: blur(10px);
-      border: 1px solid rgba(251, 113, 133, 0.25);
-      border-radius: 24px;
-      padding: 36px 28px;
-      text-align: center;
-      box-shadow: 0 20px 50px rgba(190, 18, 60, 0.12);
-    }
-
-    .flower {
-      font-size: 3.5rem;
-      line-height: 1;
-      margin-bottom: 18px;
-      animation: float 3.5s ease-in-out infinite;
-    }
-
-    @keyframes float {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-6px); }
-    }
-
-    .lang {
-      font-size: 0.85rem;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: #be123c;
-      font-weight: 700;
-      margin-bottom: 8px;
-    }
-
-    .phrase {
-      font-size: 2rem;
-      font-weight: 700;
-      margin-bottom: 28px;
-      min-height: 2.6em;
+      background: #070709;
+      color: #f4f4f6;
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       display: flex;
+      flex-direction: column;
       align-items: center;
-      justify-content: center;
+      padding: 20px 14px 40px;
+      gap: 18px;
     }
 
-    .controls {
-      display: flex;
-      gap: 12px;
-      justify-content: center;
-      flex-wrap: wrap;
+    .topbar {
+      width: 100%;
+      max-width: 440px;
+      text-align: center;
+      font-size: 0.85rem;
+      color: #9ca3af;
+      letter-spacing: 0.04em;
     }
 
-    button {
-      border: none;
-      border-radius: 999px;
-      padding: 11px 20px;
-      font-size: 0.95rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: transform 0.15s ease, background 0.15s ease;
+    .stage {
+      position: relative;
+      width: 100%;
+      max-width: 440px;
+      aspect-ratio: 9 / 11;
+      background: #050507;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
     }
 
-    button:active {
-      transform: scale(0.97);
+    #flowerCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
     }
 
-    .primary {
-      background: #e11d48;
+    .hud {
+      position: absolute;
+      top: 18px;
+      left: 18px;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .hud-count {
+      font-size: 1.55rem;
+      font-weight: 700;
+      line-height: 1.05;
       color: #ffffff;
+      font-variant-numeric: tabular-nums;
     }
 
-    .primary:hover {
-      background: #be123c;
+    .hud-sub {
+      font-size: 0.85rem;
+      color: rgba(255, 255, 255, 0.72);
+      margin-top: 2px;
     }
 
-    .secondary {
-      background: #ffe4e6;
-      color: #9f1239;
+    .hud-langs {
+      font-size: 0.85rem;
+      color: rgba(255, 255, 255, 0.85);
+      margin-top: 2px;
     }
 
-    .secondary:hover {
-      background: #fecdd3;
+    .editor-box {
+      width: 100%;
+      max-width: 440px;
+      background: #141013;
+      border: 1px solid rgba(244, 114, 182, 0.22);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
     }
 
-    .counter {
-      margin-top: 18px;
-      font-size: 0.8rem;
-      color: #881337;
-      opacity: 0.75;
+    .editor-header {
+      padding: 8px 14px;
+      font-size: 0.78rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      color: #f9a8d4;
+      background: rgba(255, 255, 255, 0.03);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    pre {
+      padding: 12px 14px;
+      max-height: 240px;
+      overflow: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.76rem;
+      line-height: 1.48;
+      color: #f3e8ff;
+      white-space: pre;
+    }
+
+    .line-num {
+      color: #8b7b85;
+      user-select: none;
+      margin-right: 10px;
+      display: inline-block;
+      min-width: 2.2ch;
+      text-align: right;
     }
   </style>
 </head>
 <body>
-  <main class="card">
-    <div class="flower" aria-hidden="true">🌸</div>
-    <div id="lang" class="lang">English</div>
-    <div id="phrase" class="phrase">I love you</div>
+  <div class="topbar">flower · three.js</div>
 
-    <div class="controls">
-      <button id="prevBtn" class="secondary" type="button">Previous</button>
-      <button id="randomBtn" class="secondary" type="button">Random</button>
-      <button id="nextBtn" class="primary" type="button">Next</button>
+  <div class="stage">
+    <div class="hud">
+      <div id="countNum" class="hud-count">22,000</div>
+      <div class="hud-sub">times "I love you"</div>
+      <div id="langCount" class="hud-langs">120 languages</div>
     </div>
+    <canvas id="flowerCanvas"></canvas>
+  </div>
 
-    <div id="counter" class="counter"></div>
-  </main>
+  <div class="editor-box">
+    <div class="editor-header">
+      <span>index.html</span>
+      <span>120 lines</span>
+    </div>
+    <pre id="codeView"></pre>
+  </div>
 
   <script>
     const phrases = [
@@ -250,40 +265,115 @@
       ['Navajo', 'Ayóóʼádaaʼníní']
     ];
 
-    let index = 0;
+    const codeView = document.getElementById('codeView');
+    codeView.innerHTML = phrases
+      .map(([lang, text], i) => {
+        const line = String(i + 1).padStart(3, ' ');
+        const safeLang = lang.replace(/'/g, "\\'");
+        const safeText = text.replace(/'/g, "\\'");
+        return `<span class="line-num">${line}</span>['${safeLang}', '${safeText}'],`;
+      })
+      .join('\n') + `\n<span class="line-num">121</span>// 120 lines. one flower. go to sleep.`;
 
-    const langEl = document.getElementById('lang');
-    const phraseEl = document.getElementById('phrase');
-    const counterEl = document.getElementById('counter');
+    const canvas = document.getElementById('flowerCanvas');
+    const ctx = canvas.getContext('2d');
+    const countNumEl = document.getElementById('countNum');
+    const langCountEl = document.getElementById('langCount');
 
-    function render() {
-      const [language, text] = phrases[index];
-      langEl.textContent = language;
-      phraseEl.textContent = text;
-      counterEl.textContent = `${index + 1} / ${phrases.length}`;
+    let w = 0;
+    let h = 0;
+    const particles = [];
+    const totalParticles = 1400;
+
+    function resize() {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = rect.width;
+      h = rect.height;
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
 
-    document.getElementById('nextBtn').addEventListener('click', () => {
-      index = (index + 1) % phrases.length;
-      render();
-    });
+    function initParticles() {
+      particles.length = 0;
+      for (let i = 0; i < totalParticles; i++) {
+        const t = (i / totalParticles) * Math.PI * 12;
+        const r = Math.pow(i / totalParticles, 0.55);
+        const petal = Math.cos(5 * t) * 0.35 + 0.75;
+        const angle = t + Math.sin(t * 2) * 0.15;
+        const radius = r * petal * Math.min(w, h) * 0.34;
+        const [lang, text] = phrases[i % phrases.length];
 
-    document.getElementById('prevBtn').addEventListener('click', () => {
-      index = (index - 1 + phrases.length) % phrases.length;
-      render();
-    });
-
-    document.getElementById('randomBtn').addEventListener('click', () => {
-      if (phrases.length <= 1) return;
-      let nextIndex = index;
-      while (nextIndex === index) {
-        nextIndex = Math.floor(Math.random() * phrases.length);
+        particles.push({
+          tx: w * 0.5 + Math.cos(angle) * radius,
+          ty: h * 0.44 + Math.sin(angle) * radius * 0.92 - r * 28,
+          x: Math.random() * w,
+          y: Math.random() * h,
+          vx: (Math.random() - 0.5) * 4,
+          vy: (Math.random() - 0.5) * 4,
+          text,
+          lang,
+          hue: 325 + (i % 28),
+          lightness: 52 + (i % 24),
+          size: 8 + (i % 5)
+        });
       }
-      index = nextIndex;
-      render();
-    });
+    }
 
-    render();
+    let start = performance.now();
+
+    function animate(now) {
+      const elapsed = (now - start) / 1000;
+      const progress = Math.min(elapsed / 3.5, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+
+      const currentCount = Math.round(eased * 22000);
+      const currentLangs = Math.round(eased * 120);
+      countNumEl.textContent = currentCount.toLocaleString();
+      langCountEl.textContent = `${currentLangs} languages`;
+
+      ctx.fillStyle = 'rgba(5, 5, 7, 0.28)';
+      ctx.fillRect(0, 0, w, h);
+
+      // Stem
+      if (progress > 0.25) {
+        const stemAlpha = Math.min((progress - 0.25) / 0.5, 1);
+        ctx.strokeStyle = `rgba(92, 138, 86, ${stemAlpha * 0.85})`;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(w * 0.5, h * 0.54);
+        ctx.quadraticCurveTo(w * 0.48, h * 0.72, w * 0.51, h * 0.88);
+        ctx.stroke();
+      }
+
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        const pull = 0.04 + eased * 0.09;
+        p.x += (p.tx - p.x) * pull;
+        p.y += (p.ty - p.y) * pull;
+
+        const swayX = Math.sin(elapsed * 1.4 + i * 0.1) * 1.2 * eased;
+        const swayY = Math.cos(elapsed * 1.1 + i * 0.13) * 1.2 * eased;
+
+        ctx.font = `${p.size}px sans-serif`;
+        ctx.fillStyle = `hsla(${p.hue}, 82%, ${p.lightness}%, ${0.25 + eased * 0.75})`;
+        ctx.fillText(p.text, p.x + swayX, p.y + swayY);
+      }
+
+      requestAnimationFrame(animate);
+    }
+
+    resize();
+    initParticles();
+    window.addEventListener('resize', () => {
+      resize();
+      initParticles();
+    });
+    requestAnimationFrame(animate);
   </script>
 </body>
 </html>
